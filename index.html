@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Петрик, капусточка! — голос мальчика</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: #0b0f19;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow: hidden;
+  }
+
+  .app {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2vh;
+    padding: 2vh 2vw;
+  }
+
+  .stage {
+    position: relative;
+    width: min(800px, 96vw, calc((100vh - 120px) * 800 / 560));
+    aspect-ratio: 800 / 560;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.7), inset 0 0 0 1px rgba(255,255,255,0.05);
+    flex-shrink: 0;
+  }
+
+  /* ---------- КВАРТИРА ---------- */
+  .wall {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg,
+      #e8dcc8 0px, #e8dcc8 38px,
+      #ddcfb8 38px, #ddcfb8 40px);
+  }
+  .wall-glow {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 25% 35%, rgba(255,245,220,0.35) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .baseboard {
+    position: absolute; bottom: 110px; left: 0; right: 0; height: 14px;
+    background: linear-gradient(180deg, #f5efe3 0%, #d8cdb8 100%);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15); z-index: 2;
+  }
+  .window {
+    position: absolute; top: 10.7%; left: 8.75%;
+    width: 22.5%; height: 35.7%;
+    background: linear-gradient(180deg, #9fd0f0 0%, #d6ecfa 60%, #eaf6ff 100%);
+    border: 8px solid #f5efe3; border-radius: 6px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15), inset 0 0 30px rgba(255,255,255,0.5);
+    overflow: hidden;
+  }
+  .window::before {
+    content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 6px;
+    background: #f5efe3; transform: translateY(-50%);
+  }
+  .window::after {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 6px;
+    background: #f5efe3; transform: translateX(-50%);
+  }
+  .curtain {
+    position: absolute; top: 8.9%; width: 5%; height: 39.3%;
+    background: linear-gradient(180deg, #c98b8b 0%, #a86b6b 100%);
+    border-radius: 8px; box-shadow: 2px 2px 6px rgba(0,0,0,0.2);
+  }
+  .curtain.left  { left: 6.5%; transform: skewX(-4deg); }
+  .curtain.right { left: 29.5%; transform: skewX(4deg); }
+
+  .floor {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 19.6%;
+    background: repeating-linear-gradient(90deg,
+      #a9744b 0px, #a9744b 60px,
+      #96633e 60px, #96633e 62px);
+    box-shadow: inset 0 8px 14px rgba(0,0,0,0.25);
+  }
+  .floor::after {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(0,0,0,0.12) 1px, transparent 1px);
+    background-size: 12px 12px; opacity: 0.5;
+  }
+
+  /* ---------- БАЗОВАЯ ЛИНИЯ ---------- */
+  :root { --floor: 15.7%; --char-width: 22.5%; }
+
+  .shadow {
+    position: absolute; bottom: var(--floor); width: 18.75%; height: 4.3%;
+    background: radial-gradient(ellipse, rgba(0,0,0,0.5) 0%, transparent 70%);
+    filter: blur(4px); animation: shadowPulse 1.6s ease-in-out infinite; z-index: 2;
+  }
+  .shadow.boy    { left: 25%; transform: translateX(-50%); }
+  .shadow.rabbit { left: 75%; transform: translateX(-50%); }
+  @keyframes shadowPulse { 0%,100% { opacity: 0.5; } 50% { opacity: 0.4; } }
+
+  /* ---------- МАЛЬЧИК ---------- */
+  .boy-wrap {
+    position: absolute; bottom: var(--floor); left: 25%;
+    transform: translateX(-50%);
+    width: var(--char-width);
+    height: 42.9%;
+    z-index: 3;
+    animation: boyBreath 2s ease-in-out infinite;
+  }
+  .boy-wrap svg, .rabbit-wrap svg { width: 100%; height: 100%; display: block; }
+  @keyframes boyBreath {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-0.4%); }
+  }
+
+  /* Рот мальчика при разговоре */
+  .boy-mouth { transform-origin: center; transform-box: fill-box; }
+  .stage.talking .boy-mouth { animation: mouthTalk 0.28s ease-in-out infinite; }
+  @keyframes mouthTalk {
+    0%,100% { transform: scaleY(1); }
+    50%     { transform: scaleY(2.2); }
+  }
+
+  .arm-cabbage { transform-origin: 66.7% 50%; animation: armIdle 3.2s ease-in-out infinite; }
+  @keyframes armIdle { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-5deg); } }
+
+  .stage.wave .arm-cabbage { animation: armWave 0.45s ease-in-out infinite; }
+  @keyframes armWave {
+    0%   { transform: rotate(-10deg); }
+    50%  { transform: rotate(18deg); }
+    100% { transform: rotate(-10deg); }
+  }
+
+  .stage.call .boy-wrap { animation: boyCall 0.6s ease-in-out infinite; }
+  @keyframes boyCall {
+    0%,100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+    50%     { transform: translateX(-50%) translateY(-0.7%) rotate(2deg); }
+  }
+
+  /* ---------- КРОЛИК ---------- */
+  .rabbit-wrap {
+    position: absolute; bottom: var(--floor); left: 75%;
+    transform: translateX(-50%);
+    width: var(--char-width);
+    height: 46.4%;
+    z-index: 3;
+    overflow: visible;
+    animation: rabbitBreath 1.6s ease-in-out infinite;
+  }
+  @keyframes rabbitBreath {
+    0%,100% { transform: translateX(-50%) translateY(0) scaleY(1); }
+    50% { transform: translateX(-50%) translateY(-0.5%) scaleY(1.015); }
+  }
+
+  .stage.call .rabbit-wrap { animation: rabbitIgnore 1.2s ease-in-out infinite; }
+  @keyframes rabbitIgnore {
+    0%,100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+    50%     { transform: translateX(-50%) translateY(0) rotate(6deg); }
+  }
+
+  .eye-lid { animation: blink 4s infinite; transform-origin: center; transform-box: fill-box; }
+  @keyframes blink { 0%,90%,100% { transform: scaleY(0); } 95% { transform: scaleY(1); } }
+
+  /* ---------- ПУЗЫРЬ ---------- */
+  .bubble {
+    position: absolute; top: 8.2%; left: 50%; transform: translateX(-50%);
+    background: #ffffff; color: #10233a;
+    font-size: clamp(11px, 2.1vw, 17px); font-weight: 700;
+    padding: 1.5% 3%; border-radius: 22px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.35), 0 2px 6px rgba(0,0,0,0.2);
+    animation: bubbleBob 2.4s ease-in-out infinite; white-space: nowrap; z-index: 10;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    min-width: 220px;
+    text-align: center;
+  }
+  .bubble::after {
+    content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+    border-width: 12px 8px 0 8px; border-style: solid;
+    border-color: #ffffff transparent transparent transparent;
+  }
+  @keyframes bubbleBob {
+    0%,100% { transform: translateX(-50%) translateY(0) scale(1); }
+    50%     { transform: translateX(-50%) translateY(-4px) scale(1.02); }
+  }
+
+  .bubble.changing {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.9);
+  }
+
+  .stage.wave .bubble { background: #eaf7e1; border: 2px solid #b5d99a; }
+  .stage.wave .bubble::after { border-color: #eaf7e1 transparent transparent transparent; }
+
+  .stage.call .bubble {
+    background: #fffbe6; border: 2px solid #f0d878;
+    animation: bubbleCall 0.7s ease-in-out infinite;
+  }
+  .stage.call .bubble::after { border-color: #fffbe6 transparent transparent transparent; }
+  @keyframes bubbleCall {
+    0%,100% { transform: translateX(-50%) scale(1); }
+    50%     { transform: translateX(-50%) scale(1.1); }
+  }
+
+  /* ---------- УПАВШАЯ КАПУСТА ---------- */
+  .cabbage-fallen {
+    position: absolute; bottom: calc(var(--floor) - 1%); left: calc(75% + 11.9%);
+    width: 4.75%; aspect-ratio: 1; opacity: 0;
+    animation: cabbageLand 3.2s ease-out infinite;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4)); z-index: 2;
+  }
+  .cabbage-fallen svg { width: 100%; height: 100%; display: block; }
+  @keyframes cabbageLand {
+    0%,78% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+    84%    { opacity: 1; transform: scale(1.1) rotate(20deg); }
+    90%    { transform: scale(1) rotate(10deg); }
+    100%   { opacity: 1; transform: scale(1) rotate(12deg); }
+  }
+
+  .caption {
+    position: absolute; bottom: 1.4%; left: 50%; transform: translateX(-50%);
+    color: rgba(255,255,255,0.7); font-size: clamp(7px, 1.3vw, 11px);
+    letter-spacing: 3px; text-transform: uppercase; user-select: none; z-index: 10;
+  }
+
+  /* ---------- КНОПКИ ---------- */
+  .controls {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    flex-shrink: 0;
+  }
+  .btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: clamp(8px, 1.6vh, 14px) clamp(14px, 3vw, 28px);
+    font-size: clamp(12px, 2vw, 16px); font-weight: 700;
+    color: #10233a;
+    background: linear-gradient(180deg, #ffffff 0%, #e8e0d0 100%);
+    border: 2px solid #c9bfa8; border-radius: 14px; cursor: pointer;
+    box-shadow: 0 6px 0 #b3a88f, 0 10px 20px rgba(0,0,0,0.3);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    user-select: none;
+  }
+  .btn:hover { background: linear-gradient(180deg, #fffbe6 0%, #f0e8d0 100%); }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b3a88f, 0 4px 10px rgba(0,0,0,0.3); }
+  .btn.active { background: linear-gradient(180deg, #d4f0b8 0%, #b5d99a 100%); border-color: #7fb04a; }
+  .btn .emoji { font-size: 1.2em; }
+
+  @media (max-width: 520px) {
+    .controls { flex-direction: column; width: 90%; }
+    .btn { justify-content: center; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="stage" id="stage">
+    <div class="wall"></div>
+    <div class="wall-glow"></div>
+    <div class="window"></div>
+    <div class="curtain left"></div>
+    <div class="curtain right"></div>
+    <div class="baseboard"></div>
+    <div class="floor"></div>
+
+    <div class="shadow boy"></div>
+    <div class="shadow rabbit"></div>
+
+    <!-- МАЛЬЧИК -->
+    <div class="boy-wrap">
+      <svg viewBox="0 0 180 240" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="skin" cx="40%" cy="30%" r="75%">
+            <stop offset="0%" stop-color="#f5d6b8"/><stop offset="100%" stop-color="#d9a97e"/>
+          </radialGradient>
+          <linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4a90d9"/><stop offset="100%" stop-color="#2c5f96"/>
+          </linearGradient>
+          <linearGradient id="pants" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3a4a5c"/><stop offset="100%" stop-color="#1e2a38"/>
+          </linearGradient>
+          <radialGradient id="hairGrad" cx="40%" cy="20%" r="80%">
+            <stop offset="0%" stop-color="#5a3d28"/><stop offset="100%" stop-color="#2e1d12"/>
+          </radialGradient>
+        </defs>
+        <rect x="64" y="180" width="20" height="52" rx="7" fill="url(#pants)"/>
+        <rect x="96" y="180" width="20" height="52" rx="7" fill="url(#pants)"/>
+        <ellipse cx="74" cy="234" rx="15" ry="7" fill="#1a1a1a"/>
+        <ellipse cx="106" cy="234" rx="15" ry="7" fill="#1a1a1a"/>
+        <path d="M 55 115 Q 55 98 72 95 L 108 95 Q 125 98 125 115 L 128 185 L 52 185 Z" fill="url(#shirt)"/>
+        <ellipse cx="90" cy="96" rx="16" ry="5" fill="#2c5f96"/>
+        <path d="M 55 118 Q 42 138 40 162" stroke="#d9a97e" stroke-width="13" fill="none" stroke-linecap="round"/>
+        <circle cx="40" cy="165" r="8" fill="url(#skin)"/>
+        <g class="arm-cabbage">
+          <path d="M 125 118 Q 148 130 158 150" stroke="#d9a97e" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <circle cx="160" cy="153" r="8" fill="url(#skin)"/>
+          <g transform="translate(160, 148)">
+            <circle cx="0" cy="-9" r="15" fill="#7fb04a" stroke="#3d6624" stroke-width="1.5"/>
+            <path d="M 0 -24 Q 5 -9 0 6" stroke="#5d8a35" stroke-width="1.3" fill="none" opacity="0.7"/>
+            <path d="M -13 -15 Q 0 -11 13 -15" stroke="#5d8a35" stroke-width="1.1" fill="none" opacity="0.6"/>
+            <circle cx="-5" cy="-13" r="4" fill="#ffffff" opacity="0.35"/>
+          </g>
+        </g>
+        <circle cx="90" cy="64" r="32" fill="url(#skin)"/>
+        <ellipse cx="58" cy="66" rx="6" ry="9" fill="#d9a97e"/>
+        <ellipse cx="122" cy="66" rx="6" ry="9" fill="#d9a97e"/>
+        <path d="M 58 56 Q 63 28 90 30 Q 117 28 122 56 Q 112 40 90 42 Q 68 40 58 56 Z" fill="url(#hairGrad)"/>
+        <path d="M 61 50 Q 74 38 90 42 Q 106 38 119 50 Q 106 46 90 48 Q 74 46 61 50 Z" fill="#3a2618"/>
+        <ellipse cx="78" cy="64" rx="4.5" ry="5.5" fill="#1a1a1a"/>
+        <ellipse cx="102" cy="64" rx="4.5" ry="5.5" fill="#1a1a1a"/>
+        <circle cx="79" cy="62" r="1.6" fill="#ffffff"/>
+        <circle cx="103" cy="62" r="1.6" fill="#ffffff"/>
+        <path d="M 71 55 Q 78 52 85 55" stroke="#2e1d12" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M 95 55 Q 102 52 109 55" stroke="#2e1d12" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- Рот: при разговоре масштабируется по Y -->
+        <path class="boy-mouth" d="M 82 77 Q 90 84 98 77" stroke="#a0522d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="68" cy="73" r="5" fill="#f4a0b0" opacity="0.4"/>
+        <circle cx="112" cy="73" r="5" fill="#f4a0b0" opacity="0.4"/>
+      </svg>
+    </div>
+
+    <!-- КРОЛИК -->
+    <div class="rabbit-wrap">
+      <svg viewBox="0 0 180 260" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="furBody" cx="40%" cy="30%" r="80%">
+            <stop offset="0%" stop-color="#a87b54"/>
+            <stop offset="55%" stop-color="#8a5f3d"/>
+            <stop offset="100%" stop-color="#5e3f28"/>
+          </radialGradient>
+          <radialGradient id="furHead" cx="45%" cy="35%" r="75%">
+            <stop offset="0%" stop-color="#b8895e"/>
+            <stop offset="65%" stop-color="#96683f"/>
+            <stop offset="100%" stop-color="#6b4729"/>
+          </radialGradient>
+          <radialGradient id="earGrad" cx="50%" cy="20%" r="80%">
+            <stop offset="0%" stop-color="#a87b54"/>
+            <stop offset="100%" stop-color="#6b4729"/>
+          </radialGradient>
+          <radialGradient id="earInner" cx="50%" cy="40%" r="70%">
+            <stop offset="0%" stop-color="#e8a898"/>
+            <stop offset="100%" stop-color="#b86b5e"/>
+          </radialGradient>
+          <radialGradient id="eyeGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#3a2a1f"/>
+            <stop offset="100%" stop-color="#0d0805"/>
+          </radialGradient>
+        </defs>
+        <g transform="translate(62, 78) rotate(-16)">
+          <ellipse cx="0" cy="-55" rx="18" ry="68" fill="url(#earGrad)" stroke="#4a3220" stroke-width="1.8"/>
+          <ellipse cx="0" cy="-52" rx="9" ry="54" fill="url(#earInner)" opacity="0.9"/>
+        </g>
+        <g transform="translate(118, 78) rotate(16)">
+          <ellipse cx="0" cy="-55" rx="18" ry="68" fill="url(#earGrad)" stroke="#4a3220" stroke-width="1.8"/>
+          <ellipse cx="0" cy="-52" rx="9" ry="54" fill="url(#earInner)" opacity="0.9"/>
+        </g>
+        <ellipse cx="90" cy="205" rx="60" ry="48" fill="url(#furBody)" stroke="#4a3220" stroke-width="1.5"/>
+        <ellipse cx="90" cy="150" rx="50" ry="44" fill="url(#furHead)" stroke="#4a3220" stroke-width="1.5"/>
+        <ellipse cx="62" cy="163" rx="13" ry="9" fill="#c99a6e" opacity="0.5"/>
+        <ellipse cx="118" cy="163" rx="13" ry="9" fill="#c99a6e" opacity="0.5"/>
+        <g>
+          <ellipse cx="72" cy="143" rx="10" ry="12" fill="url(#eyeGrad)"/>
+          <ellipse cx="70" cy="139" rx="3.5" ry="4" fill="#ffffff" opacity="0.9"/>
+          <ellipse class="eye-lid" cx="72" cy="143" rx="10" ry="12" fill="#96683f"/>
+        </g>
+        <g>
+          <ellipse cx="108" cy="143" rx="10" ry="12" fill="url(#eyeGrad)"/>
+          <ellipse cx="106" cy="139" rx="3.5" ry="4" fill="#ffffff" opacity="0.9"/>
+          <ellipse class="eye-lid" cx="108" cy="143" rx="10" ry="12" fill="#96683f"/>
+        </g>
+        <ellipse cx="90" cy="161" rx="7" ry="5" fill="#d46a80"/>
+        <ellipse cx="90" cy="159" rx="2" ry="1.5" fill="#f0a0b0" opacity="0.7"/>
+        <path d="M 90 166 Q 85 172 81 170" stroke="#4a3220" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M 90 166 Q 95 172 99 170" stroke="#4a3220" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <g stroke="#6b4729" stroke-width="1" opacity="0.7">
+          <line x1="45" y1="161" x2="77" y2="163"/>
+          <line x1="45" y1="167" x2="77" y2="166"/>
+          <line x1="135" y1="161" x2="103" y2="163"/>
+          <line x1="135" y1="167" x2="103" y2="166"/>
+        </g>
+        <ellipse cx="62" cy="242" rx="17" ry="11" fill="url(#furBody)" stroke="#4a3220" stroke-width="1.5"/>
+        <ellipse cx="118" cy="242" rx="17" ry="11" fill="url(#furBody)" stroke="#4a3220" stroke-width="1.5"/>
+        <line x1="56" y1="239" x2="56" y2="248" stroke="#4a3220" stroke-width="1" opacity="0.5"/>
+        <line x1="62" y1="239" x2="62" y2="248" stroke="#4a3220" stroke-width="1" opacity="0.5"/>
+        <line x1="68" y1="239" x2="68" y2="248" stroke="#4a3220" stroke-width="1" opacity="0.5"/>
+        <line x1="112" y1="239" x2="112" y2="248" stroke="#4a3220" stroke-width="1" opacity="0.5"/>
+        <line x1="118" y1="239" x2="118" y2="248" stroke="#4a3220" stroke-width="1" opacity="0.5"/>
+        <line x1="124" y1="239" x2="124" y2="248" stroke="#4a3220" stroke-width="1" opacity="0.5"/>
+        <circle cx="148" cy="220" r="11" fill="#e8dcc8" stroke="#8a6a4a" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <div class="bubble" id="bubble">🥬 Петрик, капусточка!</div>
+
+    <div class="cabbage-fallen">
+      <svg viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="cabGrad2" cx="35%" cy="30%" r="75%">
+            <stop offset="0%" stop-color="#b8da7a"/><stop offset="60%" stop-color="#6f9e40"/><stop offset="100%" stop-color="#3f6a26"/>
+          </radialGradient>
+        </defs>
+        <circle cx="19" cy="19" r="17" fill="url(#cabGrad2)" stroke="#355a1f" stroke-width="1.5"/>
+        <path d="M 19 3 Q 23 19 19 35" stroke="#4f7a2d" stroke-width="1.2" fill="none" opacity="0.6"/>
+        <path d="M 5 12 Q 19 16 33 12" stroke="#4f7a2d" stroke-width="1" fill="none" opacity="0.5"/>
+      </svg>
+    </div>
+
+    <div class="caption">Patrick Rabbit · Ignored</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="btnWave"><span class="emoji">🥬</span> Помахать капустой</button>
+    <button class="btn" id="btnCall"><span class="emoji">📣</span> Позвать Петрика</button>
+  </div>
+</div>
+
+<script>
+  /* ============================================================
+     ЗВУКОВОЙ ДВИЖОК (Web Audio API)
+     ============================================================ */
+  let audioCtx = null;
+  let soundEnabled = true;
+
+  function initAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playTone({ freq = 440, type = 'sine', dur = 0.12, gain = 0.12, slideTo = null, delay = 0 }) {
+    if (!soundEnabled) return;
+    initAudio();
+    if (!audioCtx) return;
+    const t0 = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(slideTo, 1), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g).connect(audioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  }
+
+  function playNoise({ dur = 0.08, gain = 0.08, filterFreq = 3000, delay = 0 }) {
+    if (!soundEnabled) return;
+    initAudio();
+    if (!audioCtx) return;
+    const t0 = audioCtx.currentTime + delay;
