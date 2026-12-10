@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0d0d0d;
+    padding: 8px;
+  }
+
+  /* Компактная карточка виджета 4x2 */
+  .widget {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    height: 160px;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: linear-gradient(125deg, #111812, #1d2e20, #d95b00, #161616);
+    background-size: 300% 300%;
+    animation: bgShift 9s ease infinite;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #fff;
+  }
+
+  @keyframes bgShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    max-width: 65%;
+    z-index: 2;
+  }
+
+  .phrase {
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: #a8ff78;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.7);
+  }
+
+  .status {
+    font-size: 10.5px;
+    color: #eee;
+    background: rgba(0, 0, 0, 0.55);
+    padding: 4px 8px;
+    border-radius: 6px;
+    border-left: 2px solid #78ffd6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  button {
+    border: none;
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    transition: transform 0.1s;
+  }
+
+  button:active {
+    transform: scale(0.92);
+  }
+
+  .btn-cab { background: #4d9c28; }
+  .btn-car { background: #f06400; }
+
+  /* Правая часть с мини-зайцем */
+  .right {
+    position: relative;
+    width: 33%;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .bunny {
+    width: 76px;
+    height: 86px;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: bottom center;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,0.6));
+  }
+
+  .bunny.idle { animation: breath 3s ease-in-out infinite; }
+  @keyframes breath {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(1.03) scaleX(1.02); }
+  }
+
+  .bunny.ignore { transform: translateX(6px) scaleX(0.95); }
+  .bunny.happy { animation: jump 0.4s ease infinite alternate; }
+  @keyframes jump {
+    from { transform: translateY(0); }
+    to { transform: translateY(-8px) scale(1.05); }
+  }
+
+  .food {
+    position: absolute;
+    left: -10px;
+    bottom: 18px;
+    font-size: 20px;
+    opacity: 0;
+    transform: translateX(-10px) scale(0.5);
+    transition: 0.3s;
+    pointer-events: none;
+  }
+
+  .food.show {
+    opacity: 1;
+    transform: translateX(6px) scale(1);
+  }
+
+  .thought {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    background: #fff;
+    color: #111;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 8px;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: 0.25s;
+  }
+
+  .thought.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+</style>
+</head>
+<body>
+
+<div class="widget">
+  <div class="left">
+    <div class="phrase" id="phrase">«Пеетрик, капусточкаа!»</div>
+    <div class="status" id="status">Статус: полный игнор 🗿</div>
+    <div class="btns">
+      <button class="btn-cab" onclick="offer('cab')">🥬 Капуста</button>
+      <button class="btn-car" onclick="offer('car')">🥕 Морковь</button>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="thought" id="thought">...</div>
+    <div class="food" id="food">🥬</div>
+
+    <svg class="bunny idle" id="bunny" viewBox="0 0 120 135">
+      <defs>
+        <radialGradient id="fur" cx="45%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#b5a392"/>
+          <stop offset="60%" stop-color="#877566"/>
+          <stop offset="100%" stop-color="#574a3f"/>
+        </radialGradient>
+        <radialGradient id="belly" cx="50%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#ede3d8"/>
+          <stop offset="100%" stop-color="#a89786"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Уши -->
+      <ellipse cx="46" cy="34" rx="8" ry="26" transform="rotate(-14 46 34)" fill="url(#fur)"/>
+      <ellipse cx="46.5" cy="35" rx="3.8" ry="18" transform="rotate(-14 46.5 35)" fill="#c79c90"/>
+      <ellipse cx="74" cy="34" rx="8" ry="26" transform="rotate(14 74 34)" fill="url(#fur)"/>
+      <ellipse cx="73.5" cy="35" rx="3.8" ry="18" transform="rotate(14 73.5 35)" fill="#c79c90"/>
+
+      <!-- Тело -->
+      <ellipse cx="60" cy="96" rx="35" ry="29" fill="url(#fur)"/>
+      <ellipse cx="60" cy="99" rx="21" ry="20" fill="url(#belly)"/>
+
+      <!-- Голова и щеки -->
+      <ellipse cx="60" cy="64" rx="23" ry="21" fill="url(#fur)"/>
+      <ellipse cx="44" cy="69" rx="11" ry="9" fill="url(#fur)"/>
+      <ellipse cx="76" cy="69" rx="11" ry="9" fill="url(#fur)"/>
+
+      <!-- Глаза с бликами -->
+      <circle cx="49" cy="60" r="3.8" fill="#171412"/>
+      <circle cx="47.8" cy="59" r="1.1" fill="#fff"/>
+      <path d="M44.5 58 Q49 56 53.5 58" stroke="#574a3f" stroke-width="2" fill="none"/>
+
+      <circle cx="71" cy="60" r="3.8" fill="#171412"/>
+      <circle cx="69.8" cy="59" r="1.1" fill="#fff"/>
+      <path d="M66.5 58 Q71 56 75.5 58" stroke="#574a3f" stroke-width="2" fill="none"/>
+
+      <!-- Нос и рот -->
+      <polygon points="57.5,67 62.5,67 60,70.5" fill="#d48383"/>
+      <path d="M56 74 Q60 72 64 74" stroke="#42362c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+      <!-- Лапки -->
+      <ellipse cx="43" cy="122" rx="10" ry="5" fill="url(#belly)"/>
+      <ellipse cx="77" cy="122" rx="10" ry="5" fill="url(#belly)"/>
+    </svg>
+  </div>
+</div>
+
+<script>
+  const bunny = document.getElementById('bunny');
+  const food = document.getElementById('food');
+  const status = document.getElementById('status');
+  const thought = document.getElementById('thought');
+  const phrase = document.getElementById('phrase');
+  let t;
+
+  function offer(type) {
+    clearTimeout(t);
+    bunny.className = 'bunny';
+
+    if (type === 'cab') {
+      phrase.textContent = '«Пеетрик, капусточкаа!»';
+      food.textContent = '🥬';
+      food.classList.add('show');
+      bunny.classList.add('ignore');
+      status.textContent = 'Реакция: 0% интереса 🥬❌';
+      thought.textContent = 'Не буду.';
+      thought.classList.add('show');
+    } else {
+      phrase.textContent = '«О, морковочка!»';
+      food.textContent = '🥕';
+      food.classList.add('show');
+      bunny.classList.add('happy');
+      status.textContent = 'Реакция: одобрено! 🥕✨';
+      thought.textContent = 'Ом-ном!';
+      thought.classList.add('show');
+    }
+
+    t = setTimeout(() => {
+      food.classList.remove('show');
+      thought.classList.remove('show');
+      bunny.className = 'bunny idle';
+      phrase.textContent = '«Пеетрик, капусточкаа!»';
+      status.textContent = 'Статус: полный игнор 🗿';
+    }, 2500);
+  }
+</script>
+</body>
+        </html>
+        
