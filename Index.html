@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Расписание питания</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #09090b 0%, #1c1008 50%, #050507 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px;
+      color: #f8fafc;
+    }
+    .app {
+      background: linear-gradient(160deg, #18181b 0%, #0f0f12 60%, #1f1108 100%);
+      border: 1.5px solid rgba(255, 107, 0, 0.45);
+      border-radius: 26px;
+      width: 100%;
+      max-width: 380px;
+      padding: 16px 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), 0 0 25px rgba(255, 107, 0, 0.15);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ff9e00, #ff5400);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .reset-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 107, 0, 0.25);
+      color: #a1a1aa;
+      font-size: 13px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .reset-btn:active {
+      background: rgba(255, 107, 0, 0.25);
+      color: #ffffff;
+    }
+    .clock {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ff9e00;
+      background: rgba(255, 107, 0, 0.12);
+      border: 1px solid rgba(255, 107, 0, 0.3);
+      padding: 6px 11px;
+      border-radius: 10px;
+    }
+    .status-banner {
+      background: linear-gradient(135deg, #ff7b00 0%, #ff4800 55%, #b82900 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(255, 84, 0, 0.3);
+    }
+    .status-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.92;
+      margin-bottom: 3px;
+    }
+    .status-timer {
+      font-size: 19px;
+      font-weight: 800;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+    .meal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .meal-card {
+      background: linear-gradient(145deg, #161619, #101013);
+      border: 1px solid #27272a;
+      border-radius: 14px;
+      padding: 10px 13px;
+      transition: all 0.25s ease;
+    }
+    .meal-card.done {
+      opacity: 0.45;
+    }
+    .meal-card.active {
+      opacity: 1;
+      background: linear-gradient(145deg, #261407 0%, #141417 100%);
+      border: 1.5px solid #ff6b00;
+      box-shadow: 0 4px 18px rgba(255, 107, 0, 0.22);
+    }
+    .meal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .meal-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f4f4f5;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .time-input {
+      border: 1px solid rgba(255, 107, 0, 0.4);
+      background: #09090b;
+      color: #ff8c00;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 3px 7px;
+      border-radius: 8px;
+      outline: none;
+      color-scheme: dark;
+    }
+    .menu-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      color: #a1a1aa;
+      border-bottom: 1px dashed #3f3f46;
+      padding-bottom: 3px;
+      outline: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .menu-input:focus {
+      border-bottom-color: #ff6b00;
+      color: #ffffff;
+    }
+    .hint {
+      text-align: center;
+      font-size: 11px;
+      color: #71717a;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <div class="header">
+      <div class="title">Режим дня</div>
+      <div class="header-right">
+        <button class="reset-btn" onclick="resetDefaults()" title="Сбросить настройки">↺</button>
+        <div class="clock" id="clock">00:00</div>
+      </div>
+    </div>
+
+    <div class="status-banner">
+      <div class="status-label" id="status-label">Загрузка...</div>
+      <div class="status-timer" id="status-timer">--:--</div>
+    </div>
+
+    <div class="meal-list" id="meal-list"></div>
+
+    <div class="hint">Нажмите на время или блюдо, чтобы изменить</div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'my_meal_schedule_v3';
+    const defaultMeals = [
+      { id: 'breakfast', icon: '🍳', name: 'Завтрак', time: '09:00', menu: 'Каша, яйца или бутерброды, чай' },
+      { id: 'lunch', icon: '🍲', name: 'Обед', time: '15:20', menu: 'Суп, второе с гарниром, салат' },
+      { id: 'snack', icon: '🍎', name: 'Полдник', time: '16:15', menu: 'Фрукты, йогурт или перекус к чаю' },
+      { id: 'dinner', icon: '🥗', name: 'Ужин', time: '19:00', menu: 'Лёгкое горячее, овощи, кефир' }
+    ];
+
+    function loadMeals() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(saved) && saved.length > 0) return saved;
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultMeals));
+    }
+
+    let meals = loadMeals();
+
+    function saveMeals() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(meals));
+      updateTimer();
+    }
+
+    function resetDefaults() {
+      if (confirm('Вернуть исходное расписание (09:00, 15:20, 16:15, 19:00)?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        meals = JSON.parse(JSON.stringify(defaultMeals));
+        renderMeals();
+        updateTimer();
+      }
+    }
+
+    function renderMeals() {
+      const list = document.getElementById('meal-list');
+      list.innerHTML = '';
+
+      meals.forEach((meal, index) => {
+        const card = document.createElement('div');
+        card.className = 'meal-card';
+        card.id = 'card-' + meal.id;
+
+        card.innerHTML = `
+          <div class="meal-top">
+            <div class="meal-name"><span>${meal.icon}</span> ${meal.name}</div>
+            <input type="time" class="time-input" value="${meal.time}">
+          </div>
+          <input type="text" class="menu-input" value="${meal.menu}" placeholder="Что в меню?">
+        `;
+
+        card.querySelector('.time-input').addEventListener('change', (e) => {
+          if (e.target.value) {
+            meals[index].time = e.target.value;
+            saveMeals();
+          }
+        });
+
+        card.querySelector('.menu-input').addEventListener('input', (e) => {
+          meals[index].menu = e.target.value;
+          saveMeals();
+        });
+
+        list.appendChild(card);
+      });
+    }
+
+    function timeToSeconds(timeStr) {
+      const [h, m] = timeStr.split(':').map(Number);
+      return (h || 0) * 3600 + (m || 0) * 60;
+    }
+
+    function updateTimer() {
+      const now = new Date();
+      const currentHours = String(now.getHours()).padStart(2, '0');
+      const currentMinutes = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clock').textContent = `${currentHours}:${currentMinutes}`;
+
+      const nowSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      
+      let nextMeal = null;
+      let minDiff = Infinity;
+
+      meals.forEach(m => {
+        const el = document.getElementById('card-' + m.id);
+        if (el) el.classList.remove('active', 'done');
+      });
+
+      meals.forEach(meal => {
+        const mealSeconds = timeToSeconds(meal.time);
+        const diff = mealSeconds - nowSeconds;
+        const cardEl = document.getElementById('card-' + meal.id);
+
+        if (diff > 0) {
+          if (diff < minDiff) {
+            minDiff = diff;
+            nextMeal = meal;
+          }
+        } else {
+          if (cardEl) cardEl.classList.add('done');
+        }
+      });
+
+      const labelEl = document.getElementById('status-label');
+      const timerEl = document.getElementById('status-timer');
+
+      if (nextMeal) {
+        const nextEl = document.getElementById('card-' + nextMeal.id);
+        nextEl.classList.remove('done');
+        nextEl.classList.add('active');
+        labelEl.textContent = `Ближайший приём: ${nextMeal.name} (${nextMeal.time})`;
+        
+        const hrs = Math.floor(minDiff / 3600);
+        const mins = Math.floor((minDiff % 3600) / 60);
+        const secs = minDiff % 60;
+        
+        if (hrs > 0) {
+          timerEl.textContent = `Через ${hrs} ч ${mins} мин`;
+        } else {
+          timerEl.textContent = `Через ${mins} мин ${secs} сек`;
+        }
+      } else {
+        // Находим самый ранний приём пищи по времени для завтрашнего дня
+        const earliestMeal = meals.reduce((earliest, current) => 
+          timeToSeconds(current.time) < timeToSeconds(earliest.time) ? current : earliest
+        , meals[0]);
+
+        const firstEl = document.getElementById('card-' + earliestMeal.id);
+        firstEl.classList.remove('done');
+        firstEl.classList.add('active');
+
+        const tomorrowSeconds = (24 * 3600 - nowSeconds) + timeToSeconds(earliestMeal.time);
+        const hrs = Math.floor(tomorrowSeconds / 3600);
+        const mins = Math.floor((tomorrowSeconds % 3600) / 60);
+
+        labelEl.textContent = `На сегодня всё • Завтра: ${earliestMeal.name} (${earliestMeal.time})`;
+        timerEl.textContent = `Через ${hrs} ч ${mins} мин`;
+      }
+    }
+
+    renderMeals();
+    updateTimer();
+    setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>
