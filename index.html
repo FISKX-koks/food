@@ -1,0 +1,89 @@
+// Widget: Расписание приёмов пищи 4x2
+// Тема: оранжево-чёрная с переливанием
+
+const meals = [
+  { name: "Завтрак", time: "9:00" },
+  { name: "Обед",    time: "15:20" },
+  { name: "Полдник", time: "16:15" },
+  { name: "Ужин",    time: "20:00" }
+];
+
+// Цвета
+const bgColor    = new Color("#0A0A0A"); // почти чёрный
+const cardColor  = new Color("#1A1208"); // тёмно-оранжевый оттенок
+const orange     = new Color("#FF7A00");
+const orangeSoft = new Color("#FFB347");
+const textColor  = new Color("#FFFFFF");
+const dimText    = new Color("#B0B0B0");
+
+const widget = new ListWidget();
+widget.backgroundColor = bgColor;
+widget.setPadding(12, 14, 12, 14);
+
+// ---- Фон с градиентом (эффект переливания) ----
+const gradient = new LinearGradient();
+gradient.colors = [
+  new Color("#FF7A00", 0.35),
+  new Color("#000000", 0.0),
+  new Color("#FFB347", 0.20)
+];
+gradient.locations = [0, 0.5, 1];
+gradient.startPoint = new Point(0, 0);
+gradient.endPoint   = new Point(1, 1);
+widget.backgroundGradient = gradient;
+
+// ---- Заголовок ----
+const header = widget.addStack();
+header.layoutHorizontally();
+header.centerAlignContent();
+
+const title = header.addText("🍽  Расписание");
+title.font = Font.boldSystemFont(13);
+title.textColor = orangeSoft;
+
+widget.addSpacer(6);
+
+// ---- Сетка 2x2 ----
+function makeCell(parent, meal) {
+  const cell = parent.addStack();
+  cell.layoutVertically();
+  cell.backgroundColor = cardColor;
+  cell.cornerRadius = 10;
+  cell.setPadding(8, 10, 8, 10);
+
+  const name = cell.addText(meal.name);
+  name.font = Font.mediumSystemFont(11);
+  name.textColor = dimText;
+
+  cell.addSpacer(2);
+
+  const time = cell.addText(meal.time);
+  time.font = Font.boldSystemFont(18);
+  time.textColor = orange;
+
+  return cell;
+}
+
+// Строка 1
+const row1 = widget.addStack();
+row1.layoutHorizontally();
+row1.spacing = 8;
+makeCell(row1, meals[0]);
+row1.addSpacer(0);
+makeCell(row1, meals[1]);
+
+widget.addSpacer(8);
+
+// Строка 2
+const row2 = widget.addStack();
+row2.layoutHorizontally();
+row2.spacing = 8;
+makeCell(row2, meals[2]);
+row2.addSpacer(0);
+makeCell(row2, meals[3]);
+
+// Обновление
+widget.refreshAfterDate = new Date(Date.now() + 60 * 60 * 1000);
+
+Script.setWidget(widget);
+Script.complete();
